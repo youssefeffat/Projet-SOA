@@ -4,9 +4,16 @@ __pycache__
 *.pyd
 .Python
 env/
+**/env/
 venv/
+**/venv/
 .env
 .venv
+**/.venv/
+auth/
+**/auth/
+back/
+**/back/
 *.log
 .git
 .gitignore
