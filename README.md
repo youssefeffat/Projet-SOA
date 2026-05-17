@@ -10,7 +10,7 @@ A modern, robust backend system built using a domain-driven **Microservices Arch
 - [Development Guide](#development-guide)
 - [Docker Deployment](#docker-deployment)
 - [Environment Configuration](#environment-configuration)
-- [Branching Strategy](#branching-strategy)
+
 
 ---
 
@@ -42,8 +42,6 @@ The backend is composed of the following services, located in the `backend/` dir
 - **Data Validation**: Pydantic
 - **API Gateway**: Nginx
 - **Containerization**: Docker & Docker Compose
-- **Testing**: Pytest
-
 ---
 
 ## 🛠️ Development Guide
@@ -97,7 +95,13 @@ docker-compose up -d --build
 ```
 
 The unified API will be available via the API Gateway.
-For individual services, the **API Documentation (Swagger UI)** is accessible locally at `http://localhost:<port>/docs` (replace `<port>` with the specific service's port).
+
+For individual services, the **API Documentation (Swagger UI)** is accessible locally at the following URLs:
+- **Auth Service**: `http://localhost:8001/docs`
+- **User Service**: `http://localhost:8002/docs`
+- **Emissions Service**: `http://localhost:8003/docs`
+- **Gamification Service**: `http://localhost:8004/docs`
+- **Community Service**: `http://localhost:8005/docs`
 
 ### Stop the Application
 
@@ -120,17 +124,29 @@ docker-compose down
 
 ## 🔐 Environment Configuration
 
-Configuration is managed via environment variables.
+Configuration is managed via environment variables. Ensure you create the necessary `.env` files based on the `.env.example` templates.
 
-### Root Configuration (`.env`)
-Copy the `.env.example` at the root to `.env` to configure the Gateway and Global settings:
+### Root Configuration (`.env`) (not needed for now)
+The root `.env` configures the overall Docker orchestration, networking, and production settings.
 
-```env
-PORT=8000
-ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
-ENVIRONMENT=development
-```
+**Required Variables:**
+- `BACKEND_PORT`: Port mapping for the API Gateway (e.g., `8000`).
+- `FRONTEND_PORT`: Port mapping for the frontend (e.g., `5173` or `80`).
+- `ALLOWED_ORIGINS`: CORS origins (e.g., `http://localhost:5173,http://localhost:3000`).
+- `ENVIRONMENT`: Defines the environment (`development` or `production`).
+- `VITE_API_URL`: URL where the frontend expects the backend to be (e.g., `http://localhost:8000`).
+- `DOCKER_USERNAME`: Your DockerHub username for pushing/pulling images.
+- `BACKEND_IMAGE_TAG` / `FRONTEND_IMAGE_TAG`: Tags to use for Docker images (e.g., `latest`).
 
-### Service-level Configuration
-Each microservice requires its own `.env` file (e.g., inside `backend/auth-service/.env`). Ensure you copy and populate the `.env.example` inside each service to configure specific Database URLs and API keys (like Supabase credentials).
+### Backend Service Configuration (`backend/.env`)
+The backend microservices require their own environment variables to connect to shared infrastructure (like the database and authentication system).
+
+**Required Variables:**
+- `SUPABASE_URL`: Your Supabase project URL.
+- `SUPABASE_KEY`: Your Supabase API key.
+- `JWT_SECRET`: A secure secret string used for signing and validating JSON Web Tokens securely across all microservices.
+- `ACCESS_TOKEN_EXPIRE_MINUTES`: Expiration time for authentication tokens (e.g., `60`).
+- `PORT`: Internal port for the FastAPI application (e.g., `8000`).
+- `ALLOWED_ORIGINS`: Local or production origins allowed for CORS.
+- `ENVIRONMENT`: The execution environment (`development`, `production`).
 
